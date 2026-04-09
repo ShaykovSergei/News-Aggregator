@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Регистрация</title>
+    <link rel="stylesheet" href="/static/css/main.css" />
+  </head>
+  <body>
+    <main class="container">
+      <section class="panel">
+        <h1>Регистрация</h1>
+        <form method="post">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <button type="submit">Создать аккаунт</button>
+        </form>
+        <p class="muted">Уже есть аккаунт? <a href="/login/">Войти</a></p>
+      </section>
+    </main>
+  </body>
+</html>

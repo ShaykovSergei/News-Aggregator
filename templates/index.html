@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>News Aggregator</title>
+    <link rel="stylesheet" href="/static/css/main.css" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>Агрегатор новостей (Django)</h1>
+      <p class="muted">Краткие пересказы, фильтры категорий и избранное.</p>
+      <p class="muted">Пользователь: {{ username }} | <a href="/telegram/">Telegram</a> | <a href="/logout/">Выйти</a></p>
+
+      <section class="panel">
+        <h2>Категории</h2>
+        <form id="prefs-form">{% csrf_token %}
+          <div class="chips">
+            {% for category in categories %}
+            <label class="chip">
+              <input type="checkbox" name="categories" value="{{ category }}" {% if category in selected_categories %}checked{% endif %} />
+              <span>{{ category }}</span>
+            </label>
+            {% endfor %}
+          </div>
+          <div class="actions">
+            <button type="submit">Сохранить категории</button>
+            <button type="button" id="refresh-btn">Обновить новости</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2>Лента</h2>
+        <div class="actions">
+          <select id="category-filter">
+            <option value="">Все категории</option>
+            {% for category in categories %}
+            <option value="{{ category }}">{{ category }}</option>
+            {% endfor %}
+          </select>
+          <label><input type="checkbox" id="favorites-only" /> Только избранное</label>
+          <button id="load-news">Загрузить</button>
+        </div>
+        <div id="status" class="muted"></div>
+        <div id="news-list" class="news-list"></div>
+      </section>
+    </main>
+
+    <script>
+      const csrf = document.querySelector("input[name=csrfmiddlewaretoken]").value;
+      const statusEl = document.getElementById("status");
+      const newsListEl = document.getElementById("news-list");
+
+      const post = (url, body) =>
+        fetch(url, { method: "POST", headers: { "X-CSRFToken": csrf }, body });
+
+      const setStatus = (text) => (statusEl.textContent = text);
+
+      async function savePreferences(e) {
+        e.preventDefault();
+        const body = new FormData(e.target);
+        const res = await post("/preferences", body);
+        if (!res.ok) return setStatus("Не удалось сохранить категории.");
+        setStatus("Категории сохранены.");
+      }
+
+      async function refreshNews() {
+        const body = new FormData();
+        const res = await post("/refresh", body);
+        const data = await res.json();
+        if (!res.ok) return setStatus(data.detail || "Ошибка обновления.");
+        setStatus(`Добавлено новых: ${data.added}`);
+        await loadNews();
+      }
+
+      async function toggleFavorite(articleId) {
+        const body = new FormData();
+        body.append("article_id", String(articleId));
+        await post("/favorites/toggle", body);
+        await loadNews();
+      }
+
+      async function loadNews() {
+        const params = new URLSearchParams({
+          favorites_only: String(document.getElementById("favorites-only").checked),
+        });
+        const category = document.getElementById("category-filter").value;
+        if (category) params.append("category", category);
+        const res = await fetch(`/api/news?${params.toString()}`);
+        const items = await res.json();
+        if (!items.length) {
+          newsListEl.innerHTML = '<div class="muted">Новостей пока нет. Нажмите "Обновить новости".</div>';
+          return;
+        }
+        newsListEl.innerHTML = items
+          .map(
+            (item) => `
+              <article class="card">
+                <header><span class="badge">${item.category}</span><span class="muted">${item.source}</span></header>
+                <h3><a href="${item.url}" target="_blank" rel="noopener noreferrer">${item.title}</a></h3>
+                <p>${item.summary}</p>
+                <button onclick="toggleFavorite(${item.id})">${item.is_favorite ? "Убрать из избранного" : "В избранное"}</button>
+              </article>`
+          )
+          .join("");
+      }
+
+      document.getElementById("prefs-form").addEventListener("submit", savePreferences);
+      document.getElementById("refresh-btn").addEventListener("click", refreshNews);
+      document.getElementById("load-news").addEventListener("click", loadNews);
+      window.toggleFavorite = toggleFavorite;
+    </script>
+  </body>
+</html>

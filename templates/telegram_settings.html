@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Настройки Telegram</title>
+    <link rel="stylesheet" href="/static/css/main.css" />
+  </head>
+  <body>
+    <main class="container">
+      <section class="panel">
+        <h1>Настройки Telegram</h1>
+        <p><a href="/">Назад к ленте</a></p>
+
+        {% if profile.telegram_chat_id %}
+        <p>Статус: <strong>Привязан</strong> (chat_id: {{ profile.telegram_chat_id }})</p>
+        <form method="post" action="/telegram/unlink">
+          {% csrf_token %}
+          <button type="submit">Отвязать Telegram</button>
+        </form>
+        {% else %}
+        <p>Статус: <strong>Не привязан</strong></p>
+        {% endif %}
+
+        <hr />
+        <h2>Как привязать</h2>
+        <ol>
+          <li>Нажмите "Сгенерировать код".</li>
+          <li>Откройте бота и отправьте: <code>/link ВАШ_КОД</code></li>
+          <li>После успешной привязки здесь отобразится статус "Привязан".</li>
+        </ol>
+
+        <form method="post" action="/telegram/generate-code">
+          {% csrf_token %}
+          <button type="submit">Сгенерировать код</button>
+        </form>
+
+        {% if profile.is_telegram_link_code_active %}
+        <p>
+          Код: <strong>{{ profile.telegram_link_code }}</strong><br />
+          Действителен до: {{ profile.telegram_link_expires_at }}
+        </p>
+        {% else %}
+        <p class="muted">Активного кода нет или он истек.</p>
+        {% endif %}
+      </section>
+    </main>
+  </body>
+</html>

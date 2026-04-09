@@ -1,0 +1,13 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, sans-serif; background: #f4f6f8; color: #1f2937; }
+.container { max-width: 980px; margin: 0 auto; padding: 24px; }
+.panel { background: #fff; border: 1px solid #d7dee8; border-radius: 12px; padding: 16px; margin: 0 0 16px; }
+.muted { color: #6b7280; }
+input[type="text"], select { width: 100%; max-width: 360px; border: 1px solid #c7ced8; border-radius: 8px; padding: 10px; }
+button { border: none; border-radius: 8px; background: #2563eb; color: #fff; padding: 10px 14px; cursor: pointer; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; gap: 6px; align-items: center; border: 1px solid #d1d5db; border-radius: 999px; padding: 6px 10px; background: #f9fafb; }
+.news-list { margin-top: 12px; display: grid; gap: 10px; }
+.card { border: 1px solid #d8dde6; border-radius: 10px; padding: 12px; background: #fff; }
+.badge { border-radius: 999px; font-size: 12px; padding: 3px 8px; background: #e0e7ff; color: #3730a3; }

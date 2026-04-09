@@ -1,0 +1,4 @@
+django
+feedparser
+python-telegram-bot[job-queue]
+python-decouple
